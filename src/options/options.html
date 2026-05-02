@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI 字幕与网页翻译设置</title>
+    <link rel="stylesheet" href="./options.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div>
+          <h1>AI 字幕与网页翻译</h1>
+          <p>配置 AI 接口、翻译语言、播放器字幕样式和网页段落翻译。</p>
+        </div>
+        <div class="header-actions">
+          <button id="testApi" type="button" class="secondary">测试 API</button>
+          <button id="save" type="button">保存设置</button>
+        </div>
+      </header>
+
+      <section class="section status-section">
+        <div>
+          <h2>插件状态</h2>
+          <p>开启后会在 YouTube 播放器内显示 AI 字幕开关，也允许从弹窗翻译当前网页文字。</p>
+        </div>
+        <label class="switch">
+          <input id="enabled" type="checkbox">
+          <span>启用插件</span>
+        </label>
+      </section>
+
+      <section class="section">
+        <h2>AI 接入</h2>
+        <div class="grid">
+          <label>
+            <span>API Base URL</span>
+            <input id="apiBaseUrl" type="url" placeholder="https://api.openai.com/v1">
+          </label>
+          <label>
+            <span>模型名称</span>
+            <input id="model" type="text" placeholder="gpt-4o-mini">
+          </label>
+          <label class="wide">
+            <span>API Key</span>
+            <input id="apiKey" type="password" autocomplete="off" placeholder="未填写时使用 mock 翻译">
+          </label>
+          <label>
+            <span>Token 消耗策略</span>
+            <select id="tokenConsumptionStrategy">
+              <option value="fast">快速模式（消耗中）</option>
+              <option value="accurate">准确模式（消耗大）</option>
+            </select>
+          </label>
+          <label>
+            <span>翻译并行条数</span>
+            <input id="translationConcurrency" type="number" min="1" max="20" step="1">
+          </label>
+          <label>
+            <span>每批字幕数</span>
+            <input id="translationBatchSize" type="number" min="5" max="40" step="1">
+          </label>
+          <label>
+            <span>上下文窗口</span>
+            <input id="contextWindowSize" type="number" min="0" max="20" step="1">
+          </label>
+          <label>
+            <span>最长原文长度</span>
+            <input id="maxSubtitleLength" type="number" min="12" max="120" step="1">
+          </label>
+        </div>
+        <div class="token-panel">
+          <div class="token-total">
+            <span>已消耗 Token</span>
+            <strong id="tokenUsageTotal">0</strong>
+          </div>
+          <div class="token-breakdown">
+            <span>输入</span>
+            <strong id="tokenUsagePrompt">0</strong>
+          </div>
+          <div class="token-breakdown">
+            <span>输出</span>
+            <strong id="tokenUsageCompletion">0</strong>
+          </div>
+          <small id="tokenUsageDetail">最近增加 0 · 最后更新 --</small>
+        </div>
+        <div id="apiTestResult" class="api-test-result" role="status"></div>
+      </section>
+
+      <section class="section">
+        <h2>语言</h2>
+        <div class="language-layout">
+          <div class="language-group" data-field="sourceLang">
+            <div class="label-row">
+              <span>源语言</span>
+              <input id="sourceLang" type="text" placeholder="auto">
+            </div>
+            <div class="language-buttons">
+              <button type="button" data-lang="auto">自动</button>
+              <button type="button" data-lang="en">英语</button>
+              <button type="button" data-lang="zh-CN">中文</button>
+              <button type="button" data-lang="ja">日语</button>
+              <button type="button" data-lang="ko">韩语</button>
+              <button type="button" data-lang="es">西语</button>
+              <button type="button" data-lang="fr">法语</button>
+              <button type="button" data-lang="de">德语</button>
+            </div>
+          </div>
+          <div class="language-group" data-field="targetLang">
+            <div class="label-row">
+              <span>目标语言</span>
+              <input id="targetLang" type="text" placeholder="zh-CN">
+            </div>
+            <div class="language-buttons">
+              <button type="button" data-lang="zh-CN">中文</button>
+              <button type="button" data-lang="en">英语</button>
+              <button type="button" data-lang="ja">日语</button>
+              <button type="button" data-lang="ko">韩语</button>
+              <button type="button" data-lang="es">西语</button>
+              <button type="button" data-lang="fr">法语</button>
+              <button type="button" data-lang="de">德语</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>字幕显示</h2>
+        <div class="grid">
+          <label class="check">
+            <input id="showOriginal" type="checkbox">
+            <span>显示原文</span>
+          </label>
+          <label class="check">
+            <input id="showTranslation" type="checkbox">
+            <span>显示译文</span>
+          </label>
+          <label class="check">
+            <input id="originalFirst" type="checkbox">
+            <span>原文在上，译文在下</span>
+          </label>
+          <label>
+            <span>字号缩放</span>
+            <input id="fontScale" type="range" min="0.75" max="1.6" step="0.05">
+          </label>
+          <label>
+            <span>底部位置</span>
+            <input id="bottomOffsetPercent" type="range" min="4" max="24" step="1">
+          </label>
+          <label>
+            <span>背景透明度</span>
+            <input id="backgroundOpacity" type="range" min="0" max="0.9" step="0.01">
+          </label>
+          <label>
+            <span>最大宽度</span>
+            <input id="maxWidthPercent" type="range" min="50" max="100" step="1">
+          </label>
+        </div>
+
+        <div id="preview" class="preview">
+          <div class="preview-annotation">图灵奖：计算机科学领域的重要奖项，常被称为“计算机界诺贝尔奖”。</div>
+          <div class="preview-box">
+            <div class="preview-original">This is the original subtitle.</div>
+            <div class="preview-translation">这是自然、简洁、适合观看的视频字幕译文。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>注解字幕</h2>
+        <div class="grid">
+          <label class="check">
+            <input id="annotationsEnabled" type="checkbox">
+            <span>开启注解字幕</span>
+          </label>
+          <label>
+            <span>注解字号缩放</span>
+            <input id="annotationFontScale" type="range" min="0.75" max="1.6" step="0.05">
+          </label>
+          <label>
+            <span>顶部位置</span>
+            <input id="annotationTopOffsetPercent" type="range" min="4" max="32" step="1">
+          </label>
+          <label>
+            <span>注解背景透明度</span>
+            <input id="annotationBackgroundOpacity" type="range" min="0" max="0.95" step="0.01">
+          </label>
+          <label>
+            <span>注解最大宽度</span>
+            <input id="annotationMaxWidthPercent" type="range" min="40" max="100" step="1">
+          </label>
+        </div>
+      </section>
+
+      <p id="status" role="status"></p>
+    </main>
+    <script type="module" src="./options.js"></script>
+  </body>
+</html>
